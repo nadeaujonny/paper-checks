@@ -85,7 +85,12 @@ def check(kind, d):
                 consistent=consistent, decision=decision, onetail_explains=onetail)
 
 
+SPACED_P = re.compile(r'(\bp\s*[=<>≤≥]\s*)0\s+\.(?=\d)')
+
+
 def scan(text):
+    # "p = 0 .40" (a space inside the number, common in PMC full text) -> "p = 0.40"
+    text = SPACED_P.sub(r'\g<1>0.', text)
     out = []
     for kind, pat in PATTERNS.items():
         for m in pat.finditer(text):

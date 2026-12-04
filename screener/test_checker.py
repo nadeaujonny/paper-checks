@@ -28,3 +28,9 @@ def test_not_extracted():
     assert scan("t(13) = 7.87, p = 1.2 × 10−6") == []
     assert scan("t(13) = 7.87, p = 0,001") == []
     assert scan("z = 6.7, p = 1e-11") == []
+
+
+def test_spaced_p():
+    # PMC full text sometimes splits the number: "p = 0 .40"
+    r = scan("t(19) = 0.86, p = 0 .40")
+    assert len(r) == 1 and r[0]['p_rep'] == 0.40 and r[0]['consistent']

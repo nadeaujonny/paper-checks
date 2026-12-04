@@ -1,6 +1,6 @@
-"""Screening round 1: download open-access papers from PubMed Central and run the checker.
+"""Screening: download open-access papers from PubMed Central and run the checker.
 
-Usage: python screen_pmc.py OUTDIR
+Usage: python screen_pmc.py OUTDIR [YEARS]     (YEARS like 2023:2024; default 2025:2026)
 Writes OUTDIR/stats.csv (every extracted result) and OUTDIR/flags.csv (results reported as
 significant that recompute to p >= .10, after automatic exclusions). Flags are candidates only:
 every one needs reading in context before anything is concluded.
@@ -30,8 +30,9 @@ QUERIES = {
 # Context words near a result that usually mean the p is legitimately different from the plain test
 CORRECTION = re.compile(r'Greenhouse|Huynh|sphericity|Bonferroni|Holm|Šidák|Sidak|FDR|false discovery|adjusted|'
                         r'corrected|correction|Tukey|Benjamini|Welch|bootstrap|permutation|Satterthwaite|Kenward|'
-                        r'robust standard', re.I)
+                        r'robust standard|PERMANOVA|adonis|permutational', re.I)
 EQUIVALENCE = re.compile(r'equivalence|TOST|two one-sided|non-?inferiority', re.I)
+META = re.compile(r'meta-analy', re.I)  # pooled effects use k studies as df; skip these papers
 ONE_TAILED = re.compile(r'one[- ]?(tailed|sided)|1-tailed|directional (test|hypothes)', re.I)
 
 
@@ -47,10 +48,14 @@ def download(cache):
         fn = os.path.join(cache, f"batch_{k:05d}.xml")
         if os.path.exists(fn) and os.path.getsize(fn) > 1000:
             continue
-        r = requests.get(EUTILS + "efetch.fcgi", params=dict(db="pmc", id=",".join(ids[k:k + 40]), retmode="xml"), timeout=60)
+        for attempt in range(6):  # NCBI allows ~3 requests/s without an API key; back off on 429/5xx
+            r = requests.get(EUTILS + "efetch.fcgi", params=dict(db="pmc", id=",".join(ids[k:k + 40]), retmode="xml"), timeout=60)
+            if r.status_code == 200:
+                break
+            time.sleep(2 ** attempt)
         r.raise_for_status()
         open(fn, "wb").write(r.content)
-        time.sleep(0.35)
+        time.sleep(0.5)
     return len(ids)
 
 
@@ -66,11 +71,14 @@ def screen(cache):
             meta = art.find(".//article-meta")
             ids = {a.get("pub-id-type"): a.text for a in meta.findall("article-id")}
             body = text_of(art.find("body")).replace(" ", " ").replace(" ", " ")
+            title = text_of(meta.find(".//article-title"))
+            if META.search(title):
+                continue
             one = bool(ONE_TAILED.search(body))
             for r in scan(body):
                 ctx = body[max(0, r['pos'] - 300): r['pos'] + len(r['match']) + 150]
                 r.update(pmc=ids.get("pmc") or ids.get("pmcid"), doi=ids.get("doi"),
-                         journal=text_of(art.find(".//journal-title")), title=text_of(meta.find(".//article-title")),
+                         journal=text_of(art.find(".//journal-title")), title=title,
                          mentions_onetail=one, near_correction=bool(CORRECTION.search(ctx)),
                          near_equivalence=bool(EQUIVALENCE.search(ctx)), context=ctx)
                 rows.append(r)
@@ -83,6 +91,8 @@ def screen(cache):
 
 if __name__ == "__main__":
     out = sys.argv[1]
+    years = sys.argv[2] if len(sys.argv) > 2 else "2025:2026"   # round 2 used 2023:2024
+    QUERIES = {k: v.replace("2025:2026[pdat]", f"{years}[pdat]") for k, v in QUERIES.items()}
     cache = os.path.join(out, "pmc_xml")
     print("papers:", download(cache))
     S, flags = screen(cache)

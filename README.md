@@ -6,29 +6,30 @@ Peer review rarely re-runs the arithmetic. This project screens published papers
 
 By Jonny Nadeau, working with Claude (Anthropic). Nothing here accuses anyone of misconduct: almost every inconsistency found so far is a reporting slip, and the authors are contacted before any note is treated as final.
 
-## Round 1 (December 2026): 3,216 psychology papers
+## Screening (December 2026): 6,338 psychology papers
 
-**Pool.** Every open-access paper from 2025–26 in PubMed Central that links to the Open Science Framework, from *Frontiers in Psychology*, *BMC Psychology*, and the psychology papers in *PLOS One*, *Scientific Reports* and *Royal Society Open Science*. These journals require data sharing but do not re-run authors' analyses before publication.
+**Pool.** Every open-access paper from 2023–26 in PubMed Central that links to the Open Science Framework, from *Frontiers in Psychology*, *BMC Psychology*, and the psychology papers in *PLOS One*, *Scientific Reports* and *Royal Society Open Science*: 3,216 papers from 2025–26 (round 1) and 3,122 from 2023–24 (round 2). These journals require data sharing but do not re-run authors' analyses before publication.
 
-**Method.** [`screener/checker.py`](screener/checker.py) extracts every APA-style result (t, F, r, χ², z with its p-value) from the full text and recomputes the p-value, allowing for rounding of both the statistic and the p. A result is flagged when it is reported as significant but recomputes to p ≥ .10. Results are skipped where the text near them mentions one-tailed tests, corrections (Greenhouse–Geisser, Bonferroni, …), equivalence tests or similar; χ² values with many degrees of freedom (fit indices) and p-values in scientific notation are skipped too. The checker is tested on hand-built cases with known answers ([`screener/test_checker.py`](screener/test_checker.py)). The same idea underlies the statcheck R package (Nuijten et al.); this is an independent Python implementation.
+**Method.** [`screener/checker.py`](screener/checker.py) extracts every APA-style result (t, F, r, χ², z with its p-value) from the full text and recomputes the p-value, allowing for rounding of both the statistic and the p. A result is flagged when it is reported as significant but recomputes to p ≥ .10. Skipped automatically: results near mentions of one-tailed tests, corrections (Greenhouse–Geisser, Bonferroni, …), equivalence tests or permutation tests (PERMANOVA); χ² fit indices; p-values in scientific notation; and meta-analyses, whose pooled effects use the number of studies as degrees of freedom. The checker is tested on hand-built cases with known answers ([`screener/test_checker.py`](screener/test_checker.py)). The same idea underlies the statcheck R package (Nuijten et al.); this is an independent Python implementation.
 
-**Numbers** ([`round1/by_journal.csv`](round1/by_journal.csv)):
+**Numbers** ([`screening/by_journal_both_rounds.csv`](screening/by_journal_both_rounds.csv)):
 
 | Journal | Results extracted | Papers | Inconsistent with own p | Share |
 |---|---|---|---|---|
-| Scientific Reports | 7,135 | 514 | 842 | 11.8% |
-| PLOS One | 6,352 | 478 | 703 | 11.1% |
-| Frontiers in Psychology | 4,028 | 327 | 418 | 10.4% |
-| BMC Psychology | 1,144 | 91 | 104 | 9.1% |
-| Royal Society Open Science | 401 | 32 | 31 | 7.7% |
-| **All** | **19,060** | **1,442** | **2,098** | **11.0%** |
+| Scientific Reports | 15,007 | 1,022 | 1,763 | 11.7% |
+| PLOS One | 13,883 | 1,022 | 1,521 | 11.0% |
+| Frontiers in Psychology | 8,258 | 665 | 818 | 9.9% |
+| BMC Psychology | 1,442 | 125 | 129 | 8.9% |
+| Royal Society Open Science | 616 | 62 | 49 | 8.0% |
+| **All** | **39,206** | **2,896** | **4,280** | **10.9%** |
 
-Most inconsistencies are small (a p-value off in the last digit). The serious kind, "reported significant but recomputes to p ≥ .10", came to 64 results in 35 papers.
+The rate is the same in both rounds (10.8% in 2025–26, 11.0% in 2023–24) and close to the roughly 10% statcheck found across about 258,000 p-values in psychology journals (Nuijten et al., 2016). Most inconsistencies are small (a p-value off in the last digit). The serious kind, "reported significant but recomputes to p ≥ .10", came to 58 results in 32 papers (round 1) and 50 in 38 papers (round 2).
 
-**Reading the 35 papers by hand** changed the picture a lot:
-- Most were harmless slips: the statistic column copied from the standard error or coefficient, degrees of freedom swapped, or a p-value typo in a sentence that concludes "not significant" anyway. In each case the paper's other numbers (effect size, confidence interval) supported its conclusion.
+**Reading the flags by hand** changed the picture a lot:
+- Most were harmless slips: the statistic column copied from the standard error or coefficient, degrees of freedom swapped, or a p-value typo in a sentence that concludes "not significant" anyway. In each case the paper's other numbers (effect size, confidence interval, Bayes factor) supported its conclusion.
 - One that looked real was a false alarm: the authors' own posted R output showed the reported p was right and the degrees of freedom in the text were a typo.
-- Two touched a claim in the abstract. One of them has public data and is written up below. The other's data is on a private OSF project, despite a statement that it would be public on publication, so it could not be checked.
+- Three touched a reported finding. One has public data and is written up below. One trial's data is on a private OSF project, despite a statement that it would be public on publication. One exploratory biomarker result cannot be checked because the data cannot be shared under Swedish law.
+- Queued: a secondary model in an infant EEG study reports an interaction with 1 degree of freedom for a 3-level factor (F = 0.45, printed p = .026); the authors' data and scripts are public.
 
 The paper-by-paper flag list is not published here: most flags are minor typos, and listing papers by name for typos helps nobody.
 
@@ -44,7 +45,8 @@ The paper-by-paper flag list is not published here: most flags are minor typos, 
 pip install pandas scipy lxml requests pytest
 cd screener
 python -m pytest test_checker.py
-python screen_pmc.py OUTDIR        # downloads ~530 MB of full text from NCBI E-utilities
+python screen_pmc.py OUT1                 # round 1, 2025-26; downloads ~530 MB from NCBI E-utilities
+python screen_pmc.py OUT2 2023:2024       # round 2
 ```
 
 ## Lessons so far
