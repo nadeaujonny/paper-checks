@@ -1,0 +1,16 @@
+participants: 34
+difficulty                   F(1,33) = 123.02, p = 0.0000
+sound (startle vs control)   F(1,33) = 2.14, p = 0.1531
+difficulty x sound           F(1,33) = 9.77, p = 0.0037
+2-back: control vs startle   t(33) = -2.96, p = 0.0056
+0-back: control vs startle   t(33) = 1.02, p = 0.3151
+generalized eta^2 difficulty: 0.462
+generalized eta^2 sound: 0.010
+generalized eta^2 difficulty x sound: 0.034
+
+Trait-anxiety results as printed (exploratory; paper's stated alpha = .007):
+  main effect            F(1,16) = 2.48: recomputed p = 0.135 (printed 0.048); observed power 0.32 (printed 0.22); F implied by printed eta^2 0.503: 16.2
+  x difficulty           F(1,16) = 2.65: recomputed p = 0.123 (printed 0.037); observed power 0.33 (printed 0.25); F implied by printed eta^2 0.35: 8.6
+  x difficulty x sound   F(1,16) = 4.0: recomputed p = 0.063 (printed 0.006); observed power 0.47 (printed 0.48); F implied by printed eta^2 0.21: 4.3
+  r = -.24 with n = 18: p = 0.337 (printed .021)
+  r = -.24 with n = 34: p = 0.172 (printed .021)

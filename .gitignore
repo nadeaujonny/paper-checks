@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+pmc_xml/
+*.csv.gz
