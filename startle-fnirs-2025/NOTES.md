@@ -52,4 +52,4 @@ Output of the run used for this note: [`output.txt`](output.txt).
 
 ## Status
 
-- Authors not yet contacted (2026-12-03). An email asking for clarification is the next step; this note will be updated with any reply.
+- Corresponding author emailed with these questions on 2026-12-03. This note will be updated with any reply.

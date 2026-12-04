@@ -29,7 +29,7 @@ The rate is the same in both rounds (10.8% in 2025–26, 11.0% in 2023–24) and
 - Most were harmless slips: the statistic column copied from the standard error or coefficient, degrees of freedom swapped, or a p-value typo in a sentence that concludes "not significant" anyway. In each case the paper's other numbers (effect size, confidence interval, Bayes factor) supported its conclusion.
 - One that looked real was a false alarm: the authors' own posted R output showed the reported p was right and the degrees of freedom in the text were a typo.
 - Three touched a reported finding. One has public data and is written up below. One trial's data is on a private OSF project, despite a statement that it would be public on publication. One exploratory biomarker result cannot be checked because the data cannot be shared under Swedish law.
-- Queued: a secondary model in an infant EEG study reports an interaction with 1 degree of freedom for a 3-level factor (F = 0.45, printed p = .026); the authors' data and scripts are public.
+- One more had public data and code and was re-run: it reproduces fully, and the flag turned out to be a row copied from the wrong line of an output table (below).
 
 The paper-by-paper flag list is not published here: most flags are minor typos, and listing papers by name for typos helps nobody.
 
@@ -38,6 +38,7 @@ The paper-by-paper flag list is not published here: most flags are minor typos, 
 | Paper | Outcome |
 |---|---|
 | [Startle, fNIRS and thermal imaging](startle-fnirs-2025/NOTES.md) — *Sci Rep* 2025 | Main behavioural results reproduce exactly from the posted data. The exploratory trait-anxiety results quoted in the abstract are internally inconsistent; their F-values give p = .06–.14 and they do not meet the paper's own α = .007. |
+| [Peak alpha frequency in 6-month-olds](infant-paf-2024/NOTES.md) — *Sci Rep* 2024 | Reproduces exactly from the authors' data and R script. The flagged statistic was copied from the neighbouring row of the ANOVA table; the reported p-value and every conclusion are correct. |
 
 ## Reproduce
 

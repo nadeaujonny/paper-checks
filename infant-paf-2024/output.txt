@@ -1,0 +1,23 @@
+rows: 2195  infant IDs: 111  conditions: alpha mixed theta 
+
+== Main model ==
+Type III Analysis of Variance Table with Satterthwaite's method
+               Sum Sq Mean Sq NumDF   DenDF F value  Pr(>F)  
+PAF           0.18361 0.18361     1   59.23  1.8591 0.17789  
+Condition     0.75209 0.37605     2 1251.60  3.8075 0.02246 *
+PAF:Condition 0.78075 0.39038     2 1251.31  3.9526 0.01945 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+== Additional model (model4) ==
+Type III Analysis of Variance Table with Satterthwaite's method
+                            Sum Sq Mean Sq NumDF   DenDF F value  Pr(>F)  
+Condition                  0.59861 0.29930     2 1247.47  3.0629 0.04711 *
+trial_number               0.20459 0.20459     1 1252.12  2.0936 0.14817  
+PAF                        0.20727 0.20727     1   71.16  2.1211 0.14968  
+Condition:trial_number     0.41624 0.20812     2 1246.84  2.1297 0.11930  
+Condition:PAF              0.71579 0.35790     2 1247.27  3.6625 0.02595 *
+trial_number:PAF           0.04377 0.04377     1 1252.06  0.4479 0.50347  
+Condition:trial_number:PAF 0.45238 0.22619     2 1246.56  2.3147 0.09922 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
