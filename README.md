@@ -33,6 +33,14 @@ The rate is the same in both rounds (10.8% in 2025–26, 11.0% in 2023–24) and
 
 The paper-by-paper flag list is not published here: most flags are minor typos, and listing papers by name for typos helps nobody.
 
+## Round 3 (December 2026): 6,943 sports and exercise science papers
+
+Every open-access 2024–26 paper in PubMed Central from *Frontiers in Sports and Active Living*, *Sports*, *Journal of Functional Morphology and Kinesiology*, *BMC Sports Science, Medicine and Rehabilitation*, *Journal of Human Kinetics* and *Biology of Sport* ([`screening/by_journal_round3_sports.csv`](screening/by_journal_round3_sports.csv)).
+
+- **Most of these papers cannot be checked this way at all.** Only 952 of 6,943 (13.7%) report even one test statistic with its degrees of freedom; the rest give bare p-values. In the psychology rounds the figure was 2,896 of 6,338 (45.7%). The psychology pool was restricted to papers that share data on OSF, which probably favours careful reporters, so this is not a clean field-to-field comparison, but the gap is large.
+- **Where statistics are reported, the error rate is the same:** 941 of 8,523 results (11.0%) are inconsistent with their own p-value, ranging from 7.1% (*Biology of Sport*) to 13.5% (*Sports*).
+- **35 serious flags in 18 papers.** Read by hand: most are the usual slips, plus a few new kinds (a t-value left as the placeholder "0.00", an effect size d_z read as a z-test). Two papers' significance claims are contradicted by their own F-values and effect sizes; both make data available only on request, and the authors are being asked before anything is written up by name.
+
 ## Papers checked
 
 | Paper | Outcome |
@@ -48,6 +56,7 @@ cd screener
 python -m pytest test_checker.py
 python screen_pmc.py OUT1                 # round 1, 2025-26; downloads ~530 MB from NCBI E-utilities
 python screen_pmc.py OUT2 2023:2024       # round 2
+# round 3 used the same code with the sports journals listed above in QUERIES
 ```
 
 ## Lessons so far
