@@ -41,11 +41,26 @@ Every open-access 2024–26 paper in PubMed Central from *Frontiers in Sports an
 - **Where statistics are reported, the error rate is the same:** 941 of 8,523 results (11.0%) are inconsistent with their own p-value, ranging from 7.1% (*Biology of Sport*) to 13.5% (*Sports*).
 - **35 serious flags in 18 papers.** Read by hand: most are the usual slips, plus a few new kinds (a t-value left as the placeholder "0.00", an effect size d_z read as a z-test). Two papers' significance claims are contradicted by their own F-values and effect sizes; both make data available only on request, and the authors are being asked before anything is written up by name.
 
+## A second check: p-values versus confidence intervals (December 2026)
+
+[`screener/ci_checker.py`](screener/ci_checker.py) finds estimates reported with a 95% confidence interval and a p-value, such as "OR = 1.20, 95% CI 0.80–1.80, p = .01". A Wald-type interval excludes the null value (1 for ratios, 0 for differences) exactly when p < .05, so the two can be compared directly. The checker recomputes an approximate p from the interval (log scale for ratios), allowing for rounding of every printed number, and flags only clear conflicts: reported significant while the interval clearly contains the null (recomputed p ≥ .10), or the reverse (recomputed p ≤ .01). It skips p-values for trends, interactions, subgroup or between-group comparisons and noninferiority tests, coefficients that turn out to be on the ratio scale, and review articles. Tests: [`screener/test_ci_checker.py`](screener/test_ci_checker.py). Run with [`screener/ci_screen.py`](screener/ci_screen.py).
+
+Results ([`screening/ci_check_summary.csv`](screening/ci_check_summary.csv)), including a new medical pool of 9,576 open-access 2025–26 papers from *JAMA Network Open*, *PLOS Medicine* and *BMJ Open*:
+
+| Pool | Papers | Estimates with CI and p | Papers with estimates | Conflicts |
+|---|---|---|---|---|
+| Psychology (rounds 1–2) | 6,338 | 1,379 | 173 | 0 |
+| Sports and exercise science (round 3) | 6,943 | 912 | 205 | 4 in 3 papers |
+| Medicine (round 4) | 9,576 | 7,919 | 1,283 | 4 in 4 papers |
+
+This check is far more precise than the p-value screen: 8 conflicts in 10,210 estimates. Read by hand, two are typos in the interval (a lower bound printed as 0.17 where the estimate and p imply 1.17), one is a p-value typo in a sentence that concludes "not significant", one is a p-value copied from the next estimate, and two are p-values that belong to a comparison or to another study quoted in the text. Two are real: a significance claim contradicted by the estimate's own interval, in one medical and one sports paper. Both sets of authors have been asked about them.
+
 ## Papers checked
 
 | Paper | Outcome |
 |---|---|
 | [Startle, fNIRS and thermal imaging](startle-fnirs-2025/NOTES.md) — *Sci Rep* 2025 | Main behavioural results reproduce exactly from the posted data. The exploratory trait-anxiety results quoted in the abstract are internally inconsistent; their F-values give p = .06–.14 and they do not meet the paper's own α = .007. |
+| [Parental coping intervention RCT](parenting-rct-2026/NOTES.md) — *Sci Rep* 2026 | Printed F did not match its p. **The authors checked their raw data and confirmed a typo** (the correct F is 3.24, p ≈ .04, so the result stands), and are making the data public and requesting a correction. |
 | [Peak alpha frequency in 6-month-olds](infant-paf-2024/NOTES.md) — *Sci Rep* 2024 | Reproduces exactly from the authors' data and R script. The flagged statistic was copied from the neighbouring row of the ANOVA table; the reported p-value and every conclusion are correct. |
 
 ## Reproduce
@@ -53,10 +68,11 @@ Every open-access 2024–26 paper in PubMed Central from *Frontiers in Sports an
 ```
 pip install pandas scipy lxml requests pytest
 cd screener
-python -m pytest test_checker.py
+python -m pytest test_checker.py test_ci_checker.py
 python screen_pmc.py OUT1                 # round 1, 2025-26; downloads ~530 MB from NCBI E-utilities
 python screen_pmc.py OUT2 2023:2024       # round 2
 # round 3 used the same code with the sports journals listed above in QUERIES
+python ci_screen.py OUT1/pmc_xml OUT2/pmc_xml OUTCI   # confidence-interval check on downloaded pools
 ```
 
 ## Lessons so far
