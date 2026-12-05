@@ -1,0 +1,30 @@
+participants: 83  intervention: 44  control: 39 
+missing stress: T2 9  T3 17 
+
+Complete cases only (n with all three stress scores):
+       F      df1      df2        p 
+  5.8627   2.0000 122.0000   0.0037 
+n = 63 
+
+(1) Authors' procedure: m = 5, mean F and median p, over 20 seeds
+      meanF medianP    D2p
+0%   4.6147  0.0003 0.0032
+25%  5.4018  0.0019 0.0071
+50%  5.9458  0.0029 0.0118
+75%  6.2482  0.0044 0.0162
+100% 7.8943  0.0124 0.0880
+share of seeds with median p < .05: 1 | with D2 p < .05: 0.95 
+
+(2) Standard pooling: m = 50, D2
+       D2       df1       df2         p 
+   4.3385    2.0000 1063.8813    0.0133 
+per-imputation F: mean 5.77  range 1.963 12.19 
+
+(3) Linear mixed model on observed data: stress ~ group * time + (1 | ID)
+Type III Analysis of Variance Table with Satterthwaite's method
+           Sum Sq Mean Sq NumDF  DenDF F value    Pr(>F)    
+group       0.300   0.300     1  82.20  0.0698 0.7922639    
+time       83.881  41.941     2 140.05  9.7582 0.0001078 ***
+group:time 45.111  22.555     2 140.05  5.2479 0.0063423 ** 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1

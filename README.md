@@ -60,7 +60,7 @@ This check is far more precise than the p-value screen: 8 conflicts in 10,210 es
 | Paper | Outcome |
 |---|---|
 | [Startle, fNIRS and thermal imaging](startle-fnirs-2025/NOTES.md) — *Sci Rep* 2025 | Main behavioural results reproduce exactly from the posted data. The exploratory trait-anxiety results quoted in the abstract are internally inconsistent; their F-values give p = .06–.14 and they do not meet the paper's own α = .007. |
-| [Parental coping intervention RCT](parenting-rct-2026/NOTES.md) — *Sci Rep* 2026 | Printed F did not match its p. **The authors checked their raw data and confirmed a typo** (the correct F is 3.24, p ≈ .04, so the result stands), and are making the data public and requesting a correction. |
+| [Parental coping intervention RCT](parenting-rct-2026/NOTES.md) — *Sci Rep* 2026 | Printed F did not match its p. **The authors confirmed a typo**, made their data public the same day and are requesting a correction. Re-analysis of their data: the stress effect holds under four different analyses (p = .003 to .013). |
 | [Peak alpha frequency in 6-month-olds](infant-paf-2024/NOTES.md) — *Sci Rep* 2024 | Reproduces exactly from the authors' data and R script. The flagged statistic was copied from the neighbouring row of the ANOVA table; the reported p-value and every conclusion are correct. |
 
 ## Reproduce
