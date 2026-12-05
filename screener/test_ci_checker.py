@@ -53,3 +53,10 @@ def test_jama_style_and_exponentiated_beta():
     # an exponentiated coefficient labelled beta: ratio reading is consistent with p = .06
     assert not one("(β = 0.863; 95% CI, 0.738 to 1.008; P = .06)")['conflict']
     assert one("Historic redlining (β = 0.02; 95% CI, −0.05 to 0.08; P = .001)")['conflict']
+
+
+def test_round5_false_alarms():
+    assert scan_ci("HR = 0.24, 95% CI = 0.12–0.48, P = 1.6E − 05") == []
+    assert not one("(log OR, 1.65 [95% CI, 0.74-2.56]; P < .001)")['conflict']
+    r = one("the upper boundary was below the predefined margin (HR, 0.88; 95% CI, 0.70-1.09; P = .001)")
+    assert r['excluded_context']

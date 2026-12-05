@@ -52,8 +52,20 @@ Results ([`screening/ci_check_summary.csv`](screening/ci_check_summary.csv)), in
 | Psychology (rounds 1–2) | 6,338 | 1,379 | 173 | 0 |
 | Sports and exercise science (round 3) | 6,943 | 912 | 205 | 4 in 3 papers |
 | Medicine (round 4) | 9,576 | 7,919 | 1,283 | 4 in 4 papers |
+| Medicine (round 5) | 13,304 | 10,085 | 1,652 | 13 in 13 papers |
+| **Total** | **36,161** | **20,295** | **3,313** | **21 in 20 papers** |
 
 This check is far more precise than the p-value screen: 8 conflicts in 10,210 estimates. Read by hand, two are typos in the interval (a lower bound printed as 0.17 where the estimate and p imply 1.17), one is a p-value typo in a sentence that concludes "not significant", one is a p-value copied from the next estimate, and two are p-values that belong to a comparison or to another study quoted in the text. Two are real: a significance claim contradicted by the estimate's own interval, in one medical and one sports paper. Both sets of authors have been asked about them.
+
+**Round 5** added 13,304 open-access medical papers: *JAMA Network Open* 2023–24, *BMJ Open* 2024, *BMC Medicine*, *eClinicalMedicine* and *Lancet Regional Health – Americas* 2024–26, and *PLOS Medicine* 2023–24. The first pass flagged 20 estimates; reading them led to three checker fixes (p-values written as "1.6E − 05", estimates labelled "log OR", and noninferiority-margin and MR-Egger p-values), which removed 7 false alarms and changed nothing in rounds 1–4. Of the 13 that remain:
+
+- 4 are typos in the interval itself ("0.31–0663", "CI .10 to 1.34", "0.20 to 75").
+- 3 are p-value typos where the text otherwise reads as intended (e.g. OR 2.41, 95% CI 1.25–4.66, p = 0.091, almost certainly 0.0091).
+- 3 are p-values that belong to another comparison or to a trial quoted in the text.
+- 1 pairs a χ² test's p-value with an odds ratio from a different model, so the two disagree without either being wrong.
+- 2 look real: a risk factor reported as significant in the abstract (p = 0.001) whose own adjusted odds ratio interval runs from 0.67 to 2.59, and a brain–socioeconomic-status association reported as P = .03 with an interval of −0.16 to 0.50. The authors will be asked before either is written up by name.
+
+Across all five rounds: 21 conflicts in 20,295 estimates (about 1 in 1,000), of which 4 look like real errors in what a paper concludes.
 
 ## Papers checked
 

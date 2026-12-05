@@ -22,13 +22,13 @@ RATIO = r'(?:a?ORs?|a?HRs?|a?RRs?|a?IRRs?|a?PRs?|odds ratios?|hazard ratios?|ris
 DIFF = r'(?:β|beta|B|b|MD|SMD|mean difference)'
 CI = r'95\s?%\s?(?:CI|confidence interval)\s*[:=,]?\s*'
 SEP = r'\s*(?:,|;|to|–|—|\s-\s|-(?=\d))\s*'
-P = r'(?P<pcmp>[=<>≤≥])\s*(?P<pval>0?\.\d+|1(?:\.0+)?)(?![\d.,×xX⋅·eE\s]*(?:[×xX⋅·]\s*10|[eE][-−–+]?\d|,\d))(?!\d)'
+P = r'(?P<pcmp>[=<>≤≥])\s*(?P<pval>0?\.\d+|1(?:\.0+)?)(?![\d.,×xX⋅·eE\s]*(?:[×xX⋅·]\s*10|[eE]\s*[-−–+]?\s*\d|,\d))(?!\d)'
 PATTERN = re.compile(
-    r'(?P<label>' + RATIO + '|' + DIFF + r')\s*(?:\([^()]{0,20}\)\s*)?[=:,]?\s*(?P<est>' + NUM + r')\s*[,;(\[]?\s*'
+    r'(?P<logpre>\blog[- ]?)?(?P<label>' + RATIO + '|' + DIFF + r')\s*(?:\([^()]{0,20}\)\s*)?[=:,]?\s*(?P<est>' + NUM + r')\s*[,;(\[]?\s*'
     + CI + r'[(\[]?\s*(?P<lo>' + NUM + ')' + SEP + r'(?P<hi>' + NUM + r')\s*[)\]]?'
     r'[\s,;:)\]]{0,6}\bp\s*' + P,
     re.I)
-EXCLUDE_NEAR = re.compile(r'\bvs\b|versus|subgroup|non-?inferiority|equivalence|over time|for difference|for comparison|for trend|p[- ]trend|interaction|heterogeneity|for linearity|'
+EXCLUDE_NEAR = re.compile(r'\bvs\b|versus|subgroup|non-?inferiority|equivalence|margin|over time|pleiotropy|MR-?Egger|for difference|for comparison|for trend|p[- ]trend|interaction|heterogeneity|for linearity|'
                           r'for non-?linearity|Bonferroni|FDR|adjusted p|q\s*=', re.I)
 
 
@@ -55,6 +55,8 @@ def _p_from_ci(est, lo, hi, ratio):
 def check(d):
     label = d['label']
     ratio = re.fullmatch(RATIO, label, re.I) is not None
+    if d.get('logpre'):
+        ratio = False                     # 'log OR' etc. are on the difference scale (null 0)
     est, lo, hi = _num(d['est']), _num(d['lo']), _num(d['hi'])
     if lo > hi:
         lo, hi = hi, lo
