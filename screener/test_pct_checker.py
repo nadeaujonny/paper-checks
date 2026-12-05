@@ -35,3 +35,10 @@ def test_skips():
     assert scan_pct("150/120 (125%)") == []         # count > denominator
     assert one("weighted prevalence 34/120 (40.1%)")['excluded_context']
     assert scan_pct("p = 0.03/0.05 (10%)") == []    # decimals are not counts
+
+
+def test_round1_false_alarms():
+    assert one("colonised in 21·1% (413/1955) of cases")['consistent']          # Lancet decimal point
+    assert one("33% (495/1 496) of neonatal deaths")['consistent']             # space thousands
+    assert scan_pct("PDQ-39 mobility scores < 50% (8/10)") == []               # threshold, not proportion
+    assert scan_pct("anticipated 68.4% (300/100,000) of outbreaks") == []      # a rate

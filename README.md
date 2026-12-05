@@ -67,6 +67,22 @@ This check is far more precise than the p-value screen: 8 conflicts in 10,210 es
 
 Across all five rounds: 21 conflicts in 20,295 estimates (about 1 in 1,000), of which 4 look like real errors in what a paper concludes.
 
+## A third check: counts versus percentages (December 2026)
+
+[`screener/pct_checker.py`](screener/pct_checker.py) finds proportions printed with their count and denominator, such as "34/120 (28.3%)", "28.3% (34/120)" or "34 of 120 [28.3%]", and checks that the percentage can come from the count and denominator under ordinary rounding or truncation. It reads abstracts and main text, not tables. It skips weighted, imputed, adjusted and model-based percentages, papers that use survey or sampling weights, thresholds and changes ("less than 4% (3/420)"), rates per 1,000 or 100,000, and dates such as 12/2020. Tests: [`screener/test_pct_checker.py`](screener/test_pct_checker.py). Run with [`screener/pct_screen.py`](screener/pct_screen.py). Results: [`screening/pct_check_summary.csv`](screening/pct_check_summary.csv).
+
+| Pool | Proportions | Papers | Not reproducible | Off by ≥1 point (flags) |
+|---|---|---|---|---|
+| Psychology (rounds 1–2) | 585 | 156 | 32 (5.5%) | 7 in 7 papers |
+| Sports and exercise science (round 3) | 408 | 110 | 27 (6.6%) | 7 in 6 papers |
+| Medicine (round 4) | 8,786 | 1,278 | 343 (3.9%) | 87 in 65 papers |
+| Medicine (round 5) | 14,613 | 1,999 | 732 (5.0%) | 183 in 131 papers |
+| **Total** | **24,392** | **3,543** | **1,134 (4.6%)** | **284 in 209 papers** |
+
+The first pass flagged 486. Reading the flags found three more kinds of false alarm, each now handled and tested: the Lancet-style decimal point ("21·1%" read as "1%"), thresholds such as "scores < 50% (8/10)", and survey-weighted percentages. In a random sample of 25 of the remaining body-text flags, about 18 are plain typos (a count, denominator or percentage mistyped, e.g. "5% (1/4)", "45.5% (29/44)" where 20/44 = 45.5%), about 5 are percentages of a different total or model-based estimates, and 2 are unclear. So roughly 1 in 100 printed count–percentage pairs has a mismatch of at least a percentage point, most of them copying slips.
+
+These typos rarely change a conclusion: usually the percentage agrees with the paper's other numbers (its confidence interval or odds ratio) and the count is what was mistyped. None has been raised with authors.
+
 ## Papers checked
 
 | Paper | Outcome |

@@ -12,16 +12,16 @@ month/year dates such as 12/2020.
 """
 import re
 
-NUM = r'\d{1,3}(?:,\d{3})+|\d+'          # 1,234 or 1234
+NUM = r'\d{1,3}(?:[,\u2009 ]\d{3})+(?!\d)|\d+'   # 1,234 or 1 234 or 1234
 PCT = r'\d{1,3}(?:\.\d+)?'
 FRAC = r'(?P<x>' + NUM + r')\s*(?:/|of|out of)\s*(?P<y>' + NUM + r')'
 PAT_A = re.compile(r'(?<![\d.,/])' + FRAC + r'\s*[\(\[]\s*(?P<p>' + PCT + r')\s*%\s*[\)\],;]')
-PAT_B = re.compile(r'(?<![\d.])(?P<p>' + PCT + r')\s*%\s*[\(\[]\s*(?:n\s*=\s*)?' + FRAC + r'\s*[\)\],;]')
-EXCLUDE_NEAR = re.compile(r'weight|imput|adjusted|standardi[sz]ed|age-?adjusted|estimated|projected', re.I)
+PAT_B = re.compile(r'(?<![\d.<>≤≥])(?<![<>≤≥] )(?P<p>' + PCT + r')\s*%\s*[\(\[]\s*(?:n\s*=\s*)?' + FRAC + r'\s*[\)\],;]')
+EXCLUDE_NEAR = re.compile(r'weight|less than|more than|fewer than|over|under|at least|up to|change|increase|decrease|growth|imput|adjusted|standardi[sz]ed|age-?adjusted|estimated|projected', re.I)
 
 
 def _int(s):
-    return int(s.replace(',', ''))
+    return int(re.sub(r'[,\u2009 ]', '', s))
 
 
 def check(x, y, p_str):
@@ -38,12 +38,15 @@ def check(x, y, p_str):
 
 
 def scan_pct(text, context_chars=80):
+    text = re.sub(r'(?<=\d)[·\u00b7\u2219](?=\d)', '.', text)   # Lancet-style decimal point
     out = []
     for pat in (PAT_A, PAT_B):
         for m in pat.finditer(text):
             x, y = _int(m.group('x')), _int(m.group('y'))
             if y < 2 or x > y or (1900 <= y <= 2099 and x <= 12 and ',' not in m.group('y')):
                 continue   # not a proportion, or a month/year date
+            if y in (1000, 10000, 100000, 1000000):
+                continue   # a rate per 1,000 / 100,000, not a count
             r = check(x, y, m.group('p'))
             pre = text[max(0, m.start() - context_chars):m.end() + 20]
             r.update(match=m.group(0), pos=m.start(), excluded_context=bool(EXCLUDE_NEAR.search(pre)))
